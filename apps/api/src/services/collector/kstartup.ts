@@ -4,7 +4,7 @@ import { emptyCriteria, extractDates, str, type NormalizedProgram } from './type
 /**
  * K-Startup 사업공고 API (공공데이터포털)
  * 키 발급: https://www.data.go.kr → "창업진흥원_K-Startup 조회서비스" 활용신청
- * serviceKey는 "Decoding" 키를 넣으세요 (URLSearchParams가 인코딩합니다).
+ * serviceKey는 Encoding/Decoding 어느 키를 넣어도 됩니다.
  * ⚠ 응답 필드명은 공공데이터포털의 활용가이드로 반드시 확인하세요.
  */
 const ENDPOINT =
@@ -12,7 +12,8 @@ const ENDPOINT =
 
 export async function fetchKstartup(serviceKey: string): Promise<NormalizedProgram[]> {
   const url = new URL(ENDPOINT);
-  url.searchParams.set('serviceKey', serviceKey);
+  // Encoding 키(%2B 등 포함)를 넣어도 동작하도록 디코딩 후 사용
+  url.searchParams.set('serviceKey', serviceKey.includes('%') ? decodeURIComponent(serviceKey.trim()) : serviceKey.trim());
   url.searchParams.set('page', '1');
   url.searchParams.set('perPage', '300');
   url.searchParams.set('returnType', 'json');
