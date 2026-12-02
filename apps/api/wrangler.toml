@@ -3,8 +3,8 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-APP_URL = "http://localhost:5173"
-CORS_ORIGIN = "http://localhost:5173"
+APP_URL = "https://gov-support-web.developjun0328.workers.dev"
+CORS_ORIGIN = "https://gov-support-web.developjun0328.workers.dev,http://localhost:5173"
 MAIL_FROM = "지원사업 알리미 <noreply@example.com>"
 
 # `npx wrangler d1 create gov-db` 실행 후 나온 database_id로 교체하세요.
@@ -12,13 +12,13 @@ MAIL_FROM = "지원사업 알리미 <noreply@example.com>"
 [[d1_databases]]
 binding = "DB"
 database_name = "gov-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "78a5ca57-8d8c-4a7a-83ca-a11358b5c628"
 migrations_dir = "migrations"
 
 # `npx wrangler kv namespace create SESSIONS` 실행 후 나온 id로 교체하세요.
 [[kv_namespaces]]
 binding = "SESSIONS"
-id = "00000000000000000000000000000000"
+id = "0426f876606a4410bcad56a5d8b30368"
 
 [triggers]
 # UTC 기준. 30 */6 = 6시간마다 공고 수집·매칭·신규 알림

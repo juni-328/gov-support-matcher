@@ -4,7 +4,7 @@
 
 | 영역 | 기술 |
 |---|---|
-| 프론트엔드 | React + Vite → Cloudflare Pages |
+| 프론트엔드 | React + Vite → Cloudflare Workers 정적 사이트 |
 | API | Hono → Cloudflare Workers |
 | DB | Cloudflare D1 (SQLite) |
 | 세션 | Cloudflare KV |
@@ -57,17 +57,23 @@ npx wrangler secret put BIZINFO_API_KEY
 npx wrangler secret put KSTARTUP_API_KEY
 npx wrangler secret put RESEND_API_KEY
 npx wrangler secret put ADMIN_TOKEN
-npx wrangler pages project create gov-support-web
 ```
 
-배포 후 `wrangler.toml`의 `APP_URL`, `CORS_ORIGIN`을 Pages 주소로 바꾸세요.
+## 배포
 
-## GitHub 연동
+프로젝트 폴더에서 아래 한 줄로 타입 검사 → DB 마이그레이션 → API 배포 → 웹 배포를 차례로 실행합니다.
+
+```powershell
+npm run deploy
+```
+
+(`npx wrangler login`이 되어 있어야 합니다. 프론트엔드가 호출하는 API 주소는 `apps/web/.env.production`)
+
+## GitHub 자동 배포 (선택, 현재 꺼져 있음)
 
 1. GitHub에서 새 저장소 생성 (Private 권장)
 2. Settings → Secrets and variables → Actions
-   - Secrets: `CLOUDFLARE_API_TOKEN` (Workers·D1·Pages 편집 권한), `CLOUDFLARE_ACCOUNT_ID`
-   - Variables: `VITE_API_BASE` = Workers 주소
+   - Secrets: `CLOUDFLARE_API_TOKEN` ("Edit Cloudflare Workers" 템플릿 + D1 편집 권한), `CLOUDFLARE_ACCOUNT_ID`
 3. 브랜치 전략: `feature/*` → `dev` (PR, CI 통과) → `main` (자동 배포)
 
 ## 매칭 규칙
