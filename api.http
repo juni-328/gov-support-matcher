@@ -1,0 +1,47 @@
+### VSCode "REST Client" 확장으로 바로 실행할 수 있는 API 예시
+@base = http://localhost:8787/api
+@token = 여기에_로그인_응답의_token
+
+### 상태 확인
+GET {{base}}/health
+
+### 회원가입
+POST {{base}}/auth/signup
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "password123" }
+
+### 로그인
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "password123" }
+
+### 기업 정보 저장 → 매칭 자동 계산
+PUT {{base}}/companies/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "테스트컴퍼니",
+  "bizType": "법인",
+  "industryCode": "J62",
+  "region": "서울",
+  "foundedDate": "2024-03-01",
+  "employees": 4,
+  "revenue": 30000,
+  "ceoBirthYear": 1992,
+  "certifications": ["벤처기업"],
+  "interests": ["기술", "수출"]
+}
+
+### 맞춤 추천
+GET {{base}}/matches
+Authorization: Bearer {{token}}
+
+### 전체 공고 검색
+GET {{base}}/programs?q=수출&page=1
+
+### 수동 수집 (관리자)
+POST {{base}}/admin/sync
+X-Admin-Token: local-admin-token
