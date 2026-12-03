@@ -32,8 +32,27 @@ export async function verifyPassword(password: string, stored: string): Promise<
 
 export async function createSession(env: Env, userId: string): Promise<string> {
   const token = toHex(crypto.getRandomValues(new Uint8Array(32)));
-  await env.SESSIONS.put(`s:${token}`, userId, { expirationTtl: SESSION_TTL });
+  const version = await sessionVersion(env, userId);
+  await env.SESSIONS.put(`s:${token}`, `${userId}:${version}`, { expirationTtl: SESSION_TTL });
   return token;
+}
+
+/** 사용자별 세션 버전. 올리면 그 이전에 발급된 세션이 모두 무효가 됩니다. */
+async function sessionVersion(env: Env, userId: string): Promise<number> {
+  return Number((await env.SESSIONS.get(`sv:${userId}`)) ?? 0);
+}
+
+/** 이 사용자의 모든 기기 로그아웃 (비밀번호 재설정·탈퇴 시) */
+export async function revokeAllSessions(env: Env, userId: string): Promise<void> {
+  await env.SESSIONS.put(`sv:${userId}`, String((await sessionVersion(env, userId)) + 1));
+}
+
+export async function sha256Hex(text: string): Promise<string> {
+  return toHex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+}
+
+export function randomToken(): string {
+  return toHex(crypto.getRandomValues(new Uint8Array(32)));
 }
 
 export async function deleteSession(env: Env, token: string): Promise<void> {
@@ -48,7 +67,11 @@ export function bearerToken(header: string | undefined): string | null {
 async function resolveUser(env: Env, header: string | undefined): Promise<string | undefined> {
   const token = bearerToken(header);
   if (!token) return undefined;
-  return (await env.SESSIONS.get(`s:${token}`)) ?? undefined;
+  const value = await env.SESSIONS.get(`s:${token}`);
+  if (!value) return undefined;
+  const [userId, version = '0'] = value.split(':');
+  if (!userId || Number(version) !== (await sessionVersion(env, userId))) return undefined;
+  return userId;
 }
 
 /** 로그인 필수 */

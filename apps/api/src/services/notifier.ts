@@ -5,6 +5,8 @@ import { addDays, escapeHtml, todayKST } from '../lib/util';
 export async function sendEmail(env: Env, to: string, subject: string, html: string): Promise<void> {
   if (!env.RESEND_API_KEY) {
     console.log(`[email:dry-run] to=${to} subject=${subject}`);
+    // 로컬 개발에서만 본문 출력 (재설정 링크 확인용). 운영 로그에는 남기지 않습니다.
+    if (env.APP_URL.includes('localhost')) console.log(`[email:dry-run:body] ${html}`);
     return;
   }
   const res = await fetch('https://api.resend.com/emails', {
