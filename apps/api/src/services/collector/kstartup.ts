@@ -8,7 +8,7 @@ import { emptyCriteria, extractDates, str, type NormalizedProgram } from './type
  * ⚠ 응답 필드명은 공공데이터포털의 활용가이드로 반드시 확인하세요.
  */
 const ENDPOINT =
-  'https://apis.data.go.kr/B552735/kisedKstartupService01/getAnnouncementInformation01';
+  'https://apis.data.go.kr/B552735/kisedKstartupService02/getAnnouncementInformation02';
 
 export async function fetchKstartup(serviceKey: string): Promise<NormalizedProgram[]> {
   const url = new URL(ENDPOINT);
@@ -41,9 +41,11 @@ export async function fetchKstartup(serviceKey: string): Promise<NormalizedProgr
       if (years.length) criteria.maxYears = Math.max(...years);
       if (enyy && !/\d+\s*년/.test(enyy) && enyy.includes('예비')) criteria.bizTypes = ['예비창업'];
 
-      // 연령: "만 20세 이상 ~ 만 39세 이하"
-      const age = (str(it.biz_trgt_age) ?? '').match(/(\d+)\s*세\s*이하/);
-      if (age) criteria.ceoMaxAge = Number(age[1]);
+      // 연령: "만 20세 미만,만 20세 이상 ~ 만 39세 이하,만 40세 이상" 중 일부가 나열됨
+      // "40세 이상" 구간이 포함되면 상한 없음
+      const ageText = str(it.biz_trgt_age) ?? '';
+      const age = ageText.match(/(\d+)\s*세\s*이하/);
+      if (age && !/\d+\s*세\s*이상\s*(,|$)/.test(ageText)) criteria.ceoMaxAge = Number(age[1]);
 
       return {
         source: 'kstartup',
