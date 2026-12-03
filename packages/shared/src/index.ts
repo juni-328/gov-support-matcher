@@ -58,7 +58,42 @@ export interface MatchItem extends ProgramSummary {
   reasons: Reason[];
 }
 
-/** 텍스트에서 시도명 추출 */
+/** 시도별 인식 패턴 (약칭 + 정식 명칭) */
+const REGION_PATTERNS: [Region, RegExp][] = [
+  ['서울', /서울/],
+  ['부산', /부산/],
+  ['대구', /대구/],
+  ['인천', /인천/],
+  ['광주', /광주/],
+  ['대전', /대전/],
+  ['울산', /울산/],
+  ['세종', /세종/],
+  ['경기', /경기/],
+  ['강원', /강원/],
+  ['충북', /충북|충청북도/],
+  ['충남', /충남|충청남도/],
+  ['전북', /전북|전라북도/],
+  ['전남', /전남|전라남도/],
+  ['경북', /경북|경상북도/],
+  ['경남', /경남|경상남도/],
+  ['제주', /제주/],
+];
+
+/** 텍스트에서 시도명 추출 ("경상북도", "전남광주" 등 정식·통합 명칭 포함) */
 export function extractRegions(text: string): Region[] {
-  return REGIONS.filter((r) => text.includes(r));
+  return REGION_PATTERNS.filter(([, re]) => re.test(text)).map(([r]) => r);
+}
+
+/**
+ * 지역 기관명이면 해당 시도 반환, 아니면 빈 배열
+ * 예: "대구광역시" → ["대구"], "경기도경제과학진흥원" → ["경기"], "경남테크노파크" → ["경남"]
+ */
+export function regionsOfLocalGov(agency: string): Region[] {
+  const a = agency.trim().replace(/^\((재|사|주)\)\s*/, ''); // "(재)대구…진흥원" 등
+  const isLocalGov = /(특별시|광역시|특별자치시|특별자치도|도)$/.test(a);
+  const isRegionalAgency = /(테크노파크|진흥원|창조경제혁신센터|신용보증재단)$/.test(a);
+  if (!isLocalGov && !isRegionalAgency) return [];
+  if (a.startsWith('전남광주')) return ['광주', '전남'];
+  // 기관명 맨 앞의 지역만 인정 ("서울산업진흥원"에서 '울산'이 잡히지 않도록)
+  return REGION_PATTERNS.filter(([, re]) => new RegExp(`^(?:${re.source})`).test(a)).map(([r]) => r);
 }
